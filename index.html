@@ -1,0 +1,92 @@
+from pathlib import Path
+import zipfile
+
+root = Path("/mnt/data/PRISM_4K")
+root.mkdir(exist_ok=True)
+
+html = r'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM — Beyond the Screen</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#050507;--fg:#f4f4f6;--muted:#8b8d96;--line:#202128;--lime:#c9ff4a;--violet:#a68cff;--cyan:#64e8ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font-family:"DM Sans",sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.12;background-image:radial-gradient(#fff .55px,transparent .55px);background-size:4px 4px}
+a{color:inherit;text-decoration:none}.wrap{width:min(1220px,calc(100% - 44px));margin:auto}
+nav{height:80px;position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1220px)/2))}
+.logo{font:700 20px "Space Grotesk";letter-spacing:-.05em}.logo b{color:var(--lime)}.navlinks{display:flex;gap:28px;color:#a8aab2;font-size:12px}.navlinks a:hover{color:#fff}.navcta{border:1px solid #383a43;padding:10px 15px;border-radius:99px;font-size:11px}
+.hero{height:100vh;min-height:720px;display:flex;align-items:center;position:relative;overflow:hidden;background:#050507}
+.aurora{position:absolute;inset:-20%;background:conic-gradient(from 20deg at 50% 50%,transparent 0deg,#8d72ff44 55deg,transparent 105deg,#57e9ff3b 160deg,transparent 230deg,#c9ff4a32 290deg,transparent 350deg);filter:blur(55px);animation:rotate 18s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}
+.orb{position:absolute;width:46vw;max-width:650px;aspect-ratio:1;border-radius:50%;right:-5%;top:12%;background:radial-gradient(circle at 35% 30%,#fff,#c8ff78 7%,#70b84d 18%,#5743a0 39%,#161328 64%,transparent 72%);filter:saturate(1.2);animation:float 7s ease-in-out infinite;box-shadow:0 0 150px #8f72ff33}@keyframes float{50%{transform:translateY(-28px) rotate(8deg) scale(1.04)}}
+.ring{position:absolute;width:60vw;height:18vw;right:-10%;top:42%;border:1px solid #c9ff4a44;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 70px #c9ff4a16;animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{opacity:.4;transform:rotate(-18deg) scale(1.08)}}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050507 0%,#050507cc 35%,transparent 75%),linear-gradient(0deg,#050507 0%,transparent 38%,#05050755 100%)}
+.heroContent{position:relative;z-index:5;padding-top:50px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #353b2c;background:#0e1109;border-radius:99px;padding:8px 12px;color:#c6cfb9;font-size:10px;letter-spacing:.12em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 18px var(--lime)}
+h1{font:600 clamp(65px,10vw,145px)/.84 "Space Grotesk";letter-spacing:-.085em;max-width:930px;margin:24px 0}.grad{background:linear-gradient(100deg,#fff 15%,#cbd1d8 45%,#b7ff58 72%,#a68cff);color:transparent;background-clip:text}.hero p{color:#a5a7af;max-width:520px;line-height:1.7;font-size:15px}.buttons{display:flex;gap:11px;margin-top:28px;flex-wrap:wrap}.btn{padding:14px 19px;border-radius:99px;border:1px solid #363942;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.primary{background:var(--lime);border-color:var(--lime);color:#090b06;font-weight:700}
+.side{position:absolute;z-index:6;right:24px;bottom:35px;writing-mode:vertical-rl;font-size:9px;letter-spacing:.3em;color:#6d7079}
+.marquee{border-block:1px solid var(--line);padding:17px 0;white-space:nowrap;overflow:hidden;color:#666a74;font:600 10px "Space Grotesk";letter-spacing:.22em}.marquee span{display:inline-block;animation:marq 24s linear infinite}@keyframes marq{to{transform:translateX(-50%)}}
+section{padding:125px 0}.head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:45px}.label{font-size:10px;text-transform:uppercase;letter-spacing:.25em;color:var(--lime)}h2{font:500 clamp(40px,6vw,78px)/.9 "Space Grotesk";letter-spacing:-.065em;margin:10px 0}.head p{max-width:340px;color:var(--muted);font-size:13px;line-height:1.7}
+.gallery{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.tile{height:520px;border:1px solid var(--line);border-radius:25px;overflow:hidden;position:relative;background:#0b0c10}.tile.small{height:250px}.stack{display:grid;gap:16px}.scene{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.8,.2,1)}.tile:hover .scene{transform:scale(1.08)}.scene.a{background:radial-gradient(circle at 62% 35%,#d5ff78 0,#5a8c45 8%,#222f1c 25%,#101218 48%),linear-gradient(120deg,#101216,#06070a)}.scene.b{background:radial-gradient(circle at 30% 30%,#b39cff,#493c8b 10%,#17142c 35%,#08090d 68%)}.scene.c{background:radial-gradient(circle at 70% 35%,#7befff,#237d91 8%,#10222a 32%,#080a0e 70%)}.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050507e8,transparent 58%)}.tileText{position:absolute;z-index:2;left:25px;bottom:23px}.tileText small{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#9a9da5}.tileText h3{font:500 33px "Space Grotesk";margin:7px 0}.tileText p{color:#999ca5;font-size:11px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stat{padding:27px 20px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat strong{display:block;font:500 37px "Space Grotesk"}.stat span{color:#70747d;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.feature{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}.device{height:610px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,#17191f,#07080a);position:relative;overflow:hidden}.device:before{content:"";position:absolute;width:360px;height:360px;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(#c9ff4a,#a68cff,#64e8ff,#c9ff4a);filter:blur(2px);animation:spin 7s linear infinite}@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}.device:after{content:"";position:absolute;inset:18%;border:1px solid #ffffff1a;border-radius:22px;background:#08090bcc;backdrop-filter:blur(8px);box-shadow:0 0 80px #a68cff22}
+.feature h2{max-width:650px}.feature p{color:var(--muted);line-height:1.8;max-width:530px}.list{margin-top:35px;border-top:1px solid var(--line)}.list div{display:flex;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);font-size:12px}.list span{color:#6d7078}
+.quote{text-align:center;border-block:1px solid var(--line);padding:100px 0}.quote p{font:500 clamp(38px,6vw,78px)/1 "Space Grotesk";letter-spacing:-.06em;max-width:980px;margin:auto}.quote em{font-style:normal;color:var(--lime)}
+footer{border-top:1px solid var(--line);padding:30px 0 55px;color:#686b74;font-size:10px;letter-spacing:.15em;text-transform:uppercase;display:flex;justify-content:space-between}
+.reveal{opacity:0;transform:translateY(28px);transition:1s ease}.reveal.show{opacity:1;transform:none}
+@media(max-width:800px){.navlinks{display:none}.wrap{width:calc(100% - 30px)}.orb{width:500px;right:-45%;top:17%}.hero{min-height:680px}.heroContent{padding-top:70px}.hero h1{font-size:68px}.gallery,.feature{grid-template-columns:1fr}.tile,.tile.small{height:420px}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat{border-bottom:1px solid var(--line)}.feature{gap:40px}.device{height:470px}.head{display:block}.head p{margin-top:25px}section{padding:90px 0}footer{display:block;line-height:2.4}}
+</style>
+</head>
+<body>
+<nav><a class="logo" href="#">PRISM<b>°</b></a><div class="navlinks"><a href="#world">World</a><a href="#motion">Motion</a><a href="#about">About</a></div><a class="navcta" href="#contact">Enter</a></nav>
+
+<header class="hero">
+<div class="aurora"></div><div class="orb"></div><div class="ring"></div><div class="side">4K EXPERIENCE · MOVE YOUR CURSOR</div>
+<div class="wrap heroContent reveal">
+<div class="eyebrow"><span class="dot"></span> A living digital experience</div>
+<h1>Don't just see it.<br><span class="grad">Feel it move.</span></h1>
+<p>PRISM is a cinematic playground where light, motion, depth, and interface collide. Built to make every scroll feel like a new scene.</p>
+<div class="buttons"><a class="btn primary" href="#world">Enter the experience ↘</a><a class="btn" href="#motion">See the motion</a></div>
+</div>
+</header>
+
+<div class="marquee"><span>LIGHT · MOTION · DEPTH · SOUND · 4K · INTERACTION · LIGHT · MOTION · DEPTH · SOUND · 4K · INTERACTION · LIGHT · MOTION · DEPTH · SOUND · 4K · INTERACTION · </span></div>
+
+<main>
+<section id="world" class="wrap reveal">
+<div class="head"><div><div class="label">The world</div><h2>A website that behaves<br>like a visual instrument.</h2></div><p>Move through a collection of scenes built from pure HTML and CSS. No stock imagery required—just light, geometry, and motion.</p></div>
+<div class="gallery">
+<article class="tile"><div class="scene a"></div><div class="tileText"><small>01 · Aurora Field</small><h3>Electric Garden</h3><p>A quiet place where color refuses to stand still.</p></div></article>
+<div class="stack"><article class="tile small"><div class="scene b"></div><div class="tileText"><small>02 · Deep Space</small><h3>After Violet</h3></div></article><article class="tile small"><div class="scene c"></div><div class="tileText"><small>03 · Atmosphere</small><h3>Blue Current</h3></div></article></div>
+</div>
+</section>
+
+<section class="wrap reveal">
+<div class="stats"><div class="stat"><strong>4K</strong><span>Visual detail</span></div><div class="stat"><strong>60</strong><span>Frames / second target</span></div><div class="stat"><strong>∞</strong><span>Motion possibilities</span></div><div class="stat"><strong>01</strong><span>Living interface</span></div></div>
+</section>
+
+<section id="motion" class="wrap reveal">
+<div class="feature"><div class="device"></div><div><div class="label">Motion system</div><h2>Every pixel has somewhere to go.</h2><p>Hover the worlds. Scroll the page. Watch the gradients breathe. PRISM treats motion as part of the design instead of an afterthought.</p><div class="list"><div><span>01</span>Fluid hover scenes <span>↗</span></div><div><span>02</span>Infinite aurora animation <span>↗</span></div><div><span>03</span>Responsive cinematic layout <span>↗</span></div><div><span>04</span>Pure HTML / CSS / JS <span>↗</span></div></div></div></div>
+</section>
+
+<div class="quote reveal"><p>The future of the web should feel less like a page and more like a <em>place.</em></p></div>
+
+<section id="about" class="wrap reveal">
+<div class="head"><div><div class="label">Final scene</div><h2>You've reached<br>the edge.</h2></div><p>But the experience doesn't have to end here. Remix the file, swap the colors, add your own imagery, and make PRISM yours.</p></div>
+<div id="contact" class="buttons"><a class="btn primary" href="mailto:hello@prism.studio">Build something ↗</a><a class="btn" href="#world">Replay experience ↑</a></div>
+</section>
+</main>
+<footer class="wrap"><span>© 2026 PRISM</span><span>Designed beyond the screen.</span></footer>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('show')),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(x=>io.observe(x));
+</script>
+</body>
+</html>'''
+
+(root/"index.html").write_text(html, encoding="utf-8")
+zip_path = Path("/mnt/data/PRISM_best_animated_4K_website.zip")
+with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
+    z.write(root/"index.html","prism/index.html")
+print(f"Created {zip_path}")
